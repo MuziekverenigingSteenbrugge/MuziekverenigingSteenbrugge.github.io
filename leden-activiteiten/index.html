@@ -15,7 +15,7 @@
   <div class="stage position-fixed top-0 start-0 w-100 h-100 user-select-none" id="stage">
 
     <!-- Card 1: overview (event cards are generated in script.js) -->
-    <div class="swipe-card card position-absolute top-50 start-50 shadow-lg rounded-4 border border-warning">
+    <div class="swipe-card card position-absolute start-50 shadow-lg rounded-4 border border-warning">
       <div class="card-header top-bar">
         <div class="d-flex align-items-center gap-2 h-100">
           <div class="top-side">
@@ -66,6 +66,9 @@
     </div>
 
   </div>
+
+  <button class="nav-arrow nav-prev" id="prevButton" type="button" data-i18n-aria-label="previous" data-i18n-title="previous"><i class="bi bi-chevron-left"></i></button>
+  <button class="nav-arrow nav-next" id="nextButton" type="button" data-i18n-aria-label="next" data-i18n-title="next"><i class="bi bi-chevron-right"></i></button>
 
   <div class="position-fixed bottom-0 start-0 end-0 d-flex justify-content-center gap-2 pb-3" id="dots"></div>
   <script>
