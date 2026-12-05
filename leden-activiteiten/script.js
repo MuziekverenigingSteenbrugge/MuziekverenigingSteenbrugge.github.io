@@ -425,7 +425,7 @@ function buildCards() {
     const name = activity.title.replace(/\n/g, ' ');
 
     const card = document.createElement('div');
-    card.className = 'swipe-card event-card card position-absolute top-50 start-50 shadow-lg rounded-4 border border-warning';
+    card.className = 'swipe-card event-card card position-absolute start-50 shadow-lg rounded-4 border border-warning';
     card.innerHTML = `
       <div class="card-header top-bar">
         <div class="d-flex align-items-center gap-2 h-100">
@@ -470,6 +470,8 @@ function buildCards() {
 /* ============ SWIPE ============ */
 const stage = $('stage');
 const dotsEl = $('dots');
+const prevButton = $('prevButton');
+const nextButton = $('nextButton');
 const THRESHOLD = 60;
 
 let cards = [];
@@ -527,6 +529,8 @@ function render() {
     d.classList.toggle('btn-warning', i === cur);
     d.classList.toggle('btn-secondary', i !== cur);
   });
+  prevButton.classList.toggle('invisible', cur === 0);
+  nextButton.classList.toggle('invisible', cur === last);
 }
 
 function go(i) {
@@ -534,6 +538,9 @@ function go(i) {
   dx = 0;
   render();
 }
+
+prevButton.addEventListener('click', () => go(cur - 1));
+nextButton.addEventListener('click', () => go(cur + 1));
 
 stage.addEventListener('pointerdown', (e) => {
   if (e.target.closest('button, input, a, label')) return;
