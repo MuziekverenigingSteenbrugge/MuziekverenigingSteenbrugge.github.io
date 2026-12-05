@@ -267,7 +267,7 @@ function renderEvents() {
     first.className = 'text-start';
     const a = document.createElement('a');
     a.href = '#';
-    a.className = 'text-warning-emphasis';
+    a.className = 'text-warning-emphasis text-decoration-none';
     activity.title.split('\n').forEach((line, k) => {
       if (k) a.append(document.createElement('br'));
       a.append(line);
