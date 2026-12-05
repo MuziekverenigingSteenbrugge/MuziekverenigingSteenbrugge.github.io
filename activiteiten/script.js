@@ -11,7 +11,7 @@
 import { t, lang, locale, translatePage } from './i18n.js';
 
 // production backend (Apps Script web app)
-const PRODUCTION_API = "https://script.google.com/macros/s/AKfycby-BkqM8BNJ4vHT--4Ahf3It21iqQq2QSkK9RS6spYVneYqjHce_MrqTLwLdIKhiX4/exec";
+const PRODUCTION_API = "https://script.google.com/macros/s/AKfycbxZnLV4jeG1e-124oRXeYH6EL5ugfMPsrg-ORNUR8l68OlA00lLd0YXKVnD9BtMGv23/exec";
 // same key as the members page: one debug choice applies to both pages
 const API_KEY = 'apiUrlAanwezighedenSteenbrugge';
 
