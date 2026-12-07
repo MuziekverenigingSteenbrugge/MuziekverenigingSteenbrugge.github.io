@@ -1,9 +1,9 @@
 //
-// Column filter on the attendance sheet, for the secretary:
-//   ReadOnlyToggle (named range)            filter on/off; off = every activity column visible
-//   row above the titles, 1 column after    filter text: only columns whose title contains it
-//   the last activity, and the cell next    checkbox: also hide closed activities (J in the closed row)
-//   to it
+// Column filter on the attendance sheet, for the secretary, in the row above the titles:
+//   1 column after the last activity        filter text: only columns whose title contains it
+//   the cell next to it                     checkbox: hide closed activities (J in the closed row)
+// No text and no tick = every activity column visible.
+// Both cells are found from the last activity, so inserting columns or rows never breaks them.
 // Runs from the installable trigger onFilterEdit (installFilterTriggers), or by hand via onChange.
 //
 // Visibility is decided in memory first and the sheet only changes in blocks of neighbouring columns:
@@ -21,9 +21,7 @@ function isFilterControl(range) {
     range.getRow() <= row + numRows - 1 && range.getRow() + range.getNumRows() - 1 >= row &&
     range.getColumn() <= col + numCols - 1 && range.getColumn() + range.getNumColumns() - 1 >= col;
 
-  const toggle = aanwezighedenSheet.getRange('ReadOnlyToggle');
-  return overlaps(toggle.getRow(), toggle.getColumn(), toggle.getNumRows(), toggle.getNumColumns())
-    || overlaps(setting.headerRow - 1, setting.endHeaderColAbs + 1, 1, 2)
+  return overlaps(setting.headerRow - 1, setting.endHeaderColAbs + 1, 1, 2)
     || overlaps(setting.disabledEventsRow, setting.startDisabledEventsCol, 1, setting.endDisabledEventsColRel);
 }
 
@@ -62,8 +60,6 @@ function applyColumnFilter() {
 function columnVisibility() {
   const sheet = aanwezighedenSheet;
   const count = setting.endHeaderColRel;
-  if (!isChecked(sheet.getRange('ReadOnlyToggle').getValue())) return Array.from({ length: count }, () => true);
-
   const [filterText, hideClosed] = sheet.getRange(setting.headerRow - 1, setting.endHeaderColAbs + 1, 1, 2).getValues()[0];
   const titles = sheet.getRange(setting.headerRow, setting.startHeaderCol, 1, count).getValues()[0];
   const closed = sheet.getRange(setting.disabledEventsRow, setting.startDisabledEventsCol, 1, count).getValues()[0];
