@@ -69,11 +69,40 @@ test('onFilterEdit only reacts to the filter controls and the closed row', () =>
   assert.equal(edit(column(FILTER_TEXT_COL) + '3') > 0, true, 'filter text');
   assert.deepEqual(visible(), ['Kerstconcert']);
   assert.equal(edit(column(FILTER_TEXT_COL + 1) + '3') > 0, true, 'hide closed');
-  assert.equal(edit('B2'), 0, 'old toggle cell');
   assert.equal(edit('E3') > 0, true, 'closed row');
 
   const other = backend.spreadsheet.getSheetByName('Activiteiten');
   sheet.columnCalls = [];
   backend.call('onFilterEdit', { range: other.getRange(column(FILTER_TEXT_COL) + '3') });
   assert.equal(sheet.columnCalls.length, 0, 'another tab');
+});
+
+// member filter: filter row 2 (settings B6:C6), member columns A (email), B (instrument), C (name)
+test('member filter: only members whose cells contain the text, in every member column', () => {
+  const { backend, sheet } = setup();
+  const run = () => { sheet.rowCalls = []; backend.call('applyMemberFilter'); return sheet.rowCalls; };
+  const visible = () => [5, 6, 7].filter(row => !sheet.isRowHiddenByUser(row)).map(row => sheet.read(row, 3));
+
+  sheet.set('C2', 'JAN');
+  assert.deepEqual(run(), [['show', 5, 3], ['hide', 5, 1]]);
+  assert.deepEqual(visible(), ['An Janssens', 'Jan De Smet']);
+
+  sheet.set('B2', 'tuba');
+  run();
+  assert.deepEqual(visible(), ['Jan De Smet']);
+
+  sheet.set('B2', '').set('C2', '');
+  run();
+  assert.deepEqual(visible(), ['Piet Peeters', 'An Janssens', 'Jan De Smet']);
+});
+
+test('onFilterEdit runs the member filter only for the filter row above the member columns', () => {
+  const { backend, sheet } = setup();
+  sheet.set('C2', 'piet');
+  const edit = a1 => { sheet.rowCalls = []; backend.call('onFilterEdit', { range: sheet.getRange(a1) }); return sheet.rowCalls.length; };
+
+  assert.equal(edit('C5'), 0, 'a name');
+  assert.equal(edit('D2'), 0, 'above an activity');
+  assert.equal(edit('C2') > 0, true, 'filter cell');
+  assert.equal(sheet.isRowHiddenByUser(6), true);
 });

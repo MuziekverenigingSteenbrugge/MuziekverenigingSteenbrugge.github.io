@@ -4,25 +4,37 @@
 //   the cell next to it                     checkbox: hide closed activities (J in the closed row)
 // No text and no tick = every activity column visible.
 // Both cells are found from the last activity, so inserting columns or rows never breaks them.
-// Runs from the installable trigger onFilterEdit (installFilterTriggers), or by hand via onChange.
 //
-// Visibility is decided in memory first and the sheet only changes in blocks of neighbouring columns:
-// hiding or showing one column at a time forces Sheets to redo the layout per column and took seconds.
+// Row filter on the members, in the filter row of the settings (B6:C6), above every member column
+// (email, instrument, names: every column left of the first activity): only members whose cell in that
+// column contains the text. All cells empty = every member visible.
+//
+// Both run from the installable trigger onFilterEdit (installFilterTriggers); the column filter also by hand via onChange.
+//
+// Visibility is decided in memory first and the sheet only changes in blocks of neighbours:
+// hiding or showing one column or row at a time forces Sheets to redo the layout each time and took seconds.
 //
 
 // installable edit trigger: only reacts to the filter controls and the closed row
 function onFilterEdit(e) {
   if (!e || !e.range || e.range.getSheet().getName() !== aanwezighedenSheet.getName()) return;
   if (isFilterControl(e.range)) applyColumnFilter();
+  if (isMemberFilterControl(e.range)) applyMemberFilter();
+}
+
+function overlaps(range, row, col, numRows, numCols) {
+  return range.getRow() <= row + numRows - 1 && range.getRow() + range.getNumRows() - 1 >= row &&
+    range.getColumn() <= col + numCols - 1 && range.getColumn() + range.getNumColumns() - 1 >= col;
 }
 
 function isFilterControl(range) {
-  const overlaps = (row, col, numRows, numCols) =>
-    range.getRow() <= row + numRows - 1 && range.getRow() + range.getNumRows() - 1 >= row &&
-    range.getColumn() <= col + numCols - 1 && range.getColumn() + range.getNumColumns() - 1 >= col;
+  return overlaps(range, setting.headerRow - 1, setting.endHeaderColAbs + 1, 1, 2)
+    || overlaps(range, setting.disabledEventsRow, setting.startDisabledEventsCol, 1, setting.endDisabledEventsColRel);
+}
 
-  return overlaps(setting.headerRow - 1, setting.endHeaderColAbs + 1, 1, 2)
-    || overlaps(setting.disabledEventsRow, setting.startDisabledEventsCol, 1, setting.endDisabledEventsColRel);
+function isMemberFilterControl(range) {
+  const count = setting.startHeaderCol - setting.startFilterCol;
+  return count > 0 && overlaps(range, setting.filterRow, setting.startFilterCol, 1, count);
 }
 
 // run once from the editor: the filter on every change; replaces its own trigger and the old onChange one
@@ -77,26 +89,30 @@ function unfilterEvenementen() {
 }
 
 //
-// row filter on members (name, instrument, ...): not called by the trigger, only by hand from the editor
+// row filter on the members: the filter row above the member columns, see the top of this file
 //
-function filterMuzikanten() {
-  var filterValues = aanwezighedenSheet.getRange(setting.filterRow, setting.startFilterCol, 1, setting.endFilterColRel).getValues()[0];
-  var info = aanwezighedenSheet.getRange(setting.startEmailRow, setting.startFilterCol, setting.endEmailRowRel, setting.endFilterColRel).getValues();
+function applyMemberFilter() {
+  const sheet = aanwezighedenSheet;
+  const first = setting.startEmailRow;
+  const count = setting.endEmailRowRel;
+  const columns = setting.startHeaderCol - setting.startFilterCol;
+  if (count < 1 || columns < 1) return;
 
-  for(let i=0; i<info.length; i++) {
-    if(shouldHideRow(filterValues, info[i])) {
-      aanwezighedenSheet.hideRows(i+setting.startDataRow);
-    } else {
-      aanwezighedenSheet.showRows(i+setting.startDataRow);
-    }
+  const wanted = sheet.getRange(setting.filterRow, setting.startFilterCol, 1, columns).getValues()[0]
+    .map(value => String(value).trim().toLowerCase());
+  const members = sheet.getRange(first, setting.startFilterCol, count, columns).getValues();
+  const visible = members.map(member => member.every((value, c) => String(value).toLowerCase().includes(wanted[c])));
+
+  // one call to show everything, then one call per block of hidden neighbours
+  sheet.showRows(first, count);
+  let i = 0;
+  while (i < count) {
+    if (visible[i]) { i++; continue; }
+    const start = i;
+    while (i < count && !visible[i]) i++;
+    sheet.hideRows(first + start, i - start);
   }
 }
 
-function shouldHideRow(filterValuesList, list) {
-  for(let i=0; i<list.length; i++) {
-    if(!list[i].toString().toLowerCase().includes(filterValuesList[i].toString().toLowerCase())) {
-      return true;
-    }
-  }
-  return false;
-}
+// old name, in case a button in the sheet is assigned to it
+function filterMuzikanten() { applyMemberFilter(); }
