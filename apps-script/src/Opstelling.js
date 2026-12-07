@@ -42,8 +42,9 @@ function orchestraUrl(layout, title, date, members) {
     instruments.forEach((instrument, i) => {
       // the mapper draws an empty name as an empty seat
       if (/^\.+$/.test(instrument)) return sections.push({ name: '', color: '#000000', row: row + 1, start_index: instruments.length - 1 - i, names: instrument.split('').map(() => '') });
-      // the mapper fills a row from the right: reverse, so left in the settings is left in the image
-      const names = members.filter(m => m.instrument === instrument).map(m => m.name).reverse();
+      // the mapper fills a row from the right: the start_index is reversed, so left in the settings is left in the image;
+      // the names are not, so the top of the member list sits on the right of its section
+      const names = members.filter(m => m.instrument === instrument).map(m => m.name);
       if (names.length) sections.push({ name: instrument, color: '#000000', row: row + 1, start_index: instruments.length - 1 - i, names: names });
     });
   });
