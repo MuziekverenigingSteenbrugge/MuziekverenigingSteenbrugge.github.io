@@ -11,6 +11,7 @@
 //              "dev-unverified:<email>" as an account whose address is not confirmed yet;
 //              real Firebase tokens keep working too.
 // Member calendar (fake, in memory): POST /local/agenda/sync runs syncAgenda, GET /local/agenda shows the events.
+// Orchestra layout: open http://localhost:8787/local/opstelling for the mapper link of every activity.
 // Settings come from ../.env (see .env.example).
 
 import fs from 'node:fs';
@@ -53,6 +54,29 @@ export function createServer({ backend, log = () => {} }) {
       }
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' }).end(JSON.stringify(payload, null, 2));
       log(`${req.method} ${url.pathname} -> ${payload.ok ? 'ok' : payload.error.message}`);
+      return;
+    }
+    // orchestra layout: recalculate the links like the edit trigger does, and list them to click through to the mapper
+    if (url.pathname === '/local/opstelling') {
+      let html;
+      try {
+        backend.call('updateOrchestraLinks');
+        const settings = backend.spreadsheet.getSheetByName('settings');
+        const sheet = backend.spreadsheet.getSheetByName(settings.read(2, 6));
+        const headerRow = settings.read(2, 2);
+        const escape = text => String(text).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+        const items = backend.call('readAllEventColumns', backend.call('readActivities')).map(column => {
+          const link = (sheet.cell(headerRow, column.column).rich || []).map(run => run.link).find(Boolean);
+          const title = escape(column.title.replace(/\s+/g, ' '));
+          return `<li>${link ? `<a href="${escape(link)}" target="_blank">${title}</a>` : `${title} (no link)`}</li>`;
+        });
+        html = `<h1>Orchestra layout</h1><p>From the layout block "Opstelling" in the settings tab; save the xlsx and reload this page.</p><ul>${items.join('')}</ul>`;
+      }
+      catch (err) {
+        html = `<h1>Orchestra layout</h1><p>Error: ${String(err.message || err).replace(/</g, '&lt;')}</p>`;
+      }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(`<!DOCTYPE html><meta charset="utf-8"><title>Opstelling</title><body style="font-family:sans-serif">${html}</body>`);
+      log(`GET ${url.pathname}`);
       return;
     }
     if (!/^\/exec(\/|$)/.test(url.pathname) || !['GET', 'POST'].includes(req.method)) {
@@ -147,5 +171,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   createServer({ backend, log: console.log }).listen(port, '127.0.0.1', () => {
     console.log(`Lokale API op http://localhost:${port}/exec  (fake-auth: ${fakeAuth ? 'on' : 'off'})`);
     console.log(`Calendar: curl -X POST localhost:${port}/local/agenda/sync  and  curl localhost:${port}/local/agenda`);
+    console.log(`Orchestra layout: http://localhost:${port}/local/opstelling`);
   });
 }

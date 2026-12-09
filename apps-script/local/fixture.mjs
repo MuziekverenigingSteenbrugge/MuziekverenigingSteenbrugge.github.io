@@ -6,7 +6,7 @@
 //   B3:C3 data    5,4     row 4: titles, same as Activiteiten            row 2: column titles
 //   B4:C4 email   5,1     row 5..: A=email B=instrument C=name D..J      row 3..: one activity per row
 //   B5:C5 closed  3,4     L=score M=total O=read only (J)
-//   B6:C6 filter  2,2     B2 = ReadOnlyToggle (named range), L3 filter text, M3 hide closed (Filter.js)
+//   B6:C6 filter  2,2     L3 filter text, M3 hide closed (Filter.js)
 //   F2 sheet name, H2.. mails for the backup
 
 import { Spreadsheet } from './gas.mjs';
@@ -116,10 +116,8 @@ export function createFixture({ extraEmails = [] } = {}) {
     sheet.set(column(SCORE_COL + 3) + row, member.readOnly ? 'J' : 'N');
   });
 
-  // filter controls (Filter.js): toggle as named range "ReadOnlyToggle", and in the row above the titles,
-  // one column after the last activity + 1: the filter text, then "hide closed activities"
-  sheet.set('B2', false);
-  ss.setNamedRange('ReadOnlyToggle', sheet.getRange('B2'));
+  // filter controls (Filter.js): in the row above the titles, one column after the last activity + 1:
+  // the filter text, then "hide closed activities"
   sheet.set(column(FILTER_TEXT_COL) + '3', '').set(column(FILTER_TEXT_COL + 1) + '3', false);
 
   ss.addSheet('Backup');
