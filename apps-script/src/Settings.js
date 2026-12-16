@@ -131,8 +131,10 @@ class Settings {
   // initialize all emails that should receive the backup mail
   //
   initUpdateEmails() {
-    let emails = this.settingsSheet.getRange("H:H").getValues().flat().filter(i => i);
-    emails = emails.slice(1, emails.length + 1);
+    // the list starts under the header in H1 and ends at the first empty cell
+    let emails = this.settingsSheet.getRange("H2:H").getValues().flat();
+    const end = emails.findIndex(i => !i);
+    if (end !== -1) emails = emails.slice(0, end);
     this.emailsForUpdate = "";
     for(let i=0; i<emails.length - 1; i++){
       this.emailsForUpdate += emails[i] + ",";
