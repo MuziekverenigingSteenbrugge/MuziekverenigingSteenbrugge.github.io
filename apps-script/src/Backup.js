@@ -3,20 +3,20 @@
 //
 function makeBackup() {  
   const currentData = aanwezighedenSheet.getRange(setting.startDataRow, setting.startDataCol,
-                                                  setting.endDataRowRel, setting.endDataColRel).getValues()
+                                                  setting.endDataRowRel, setting.endDataColRel).getDisplayValues()
 
   const backupData = backupSheet.getRange(setting.startDataRow, setting.startDataCol,
-                                                  setting.endDataRowRel, setting.endDataColRel).getValues()
+                                                  setting.endDataRowRel, setting.endDataColRel).getDisplayValues()
 
   var text = ""
 
   for(let j=0; j<setting.endDataColRel; j++){
-    var event = aanwezighedenSheet.getRange(setting.headerRow, setting.startHeaderCol+j).getValue();
+    var event = aanwezighedenSheet.getRange(setting.headerRow, setting.startHeaderCol+j).getDisplayValue();
     for(let i=0; i<setting.endDataRowRel; i++){
       if(currentData[i][j] != backupData[i][j]){
         var person = aanwezighedenSheet.getRange(setting.startEmailRow+i, setting.emailCol+2).getValue();
-        var van = backupSheet.getRange(setting.startEmailRow+i, setting.startHeaderCol+j).getValue().replace("\n", "");
-        var naar = aanwezighedenSheet.getRange(setting.startEmailRow+i, setting.startHeaderCol+j).getValue().replace("\n", "");
+        var van = backupSheet.getRange(setting.startEmailRow+i, setting.startHeaderCol+j).getDisplayValue().replace("\n", "");
+        var naar = aanwezighedenSheet.getRange(setting.startEmailRow+i, setting.startHeaderCol+j).getDisplayValue().replace("\n", "");
         text += "voor " + event.replace("\n", " ") + ": " + person  + " veranderd van '" + van + "' naar '" + naar + "'\n\n";
         
         // target.getRange(setting.startEmailRow+i, setting.startHeaderCol+j).clearFormat();

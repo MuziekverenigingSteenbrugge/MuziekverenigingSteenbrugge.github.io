@@ -25,8 +25,10 @@ class Sheet {
     this.name = name;
     this.cells = new Map();
     this.hiddenColumns = new Set();
+    this.hiddenRows = new Set();
     // every hideColumns/showColumns call; in Sheets each one is a slow layout change
     this.columnCalls = [];
+    this.rowCalls = [];
   }
 
   cell(row, col) {
@@ -82,6 +84,18 @@ class Sheet {
   }
 
   isColumnHiddenByUser(col) { return this.hiddenColumns.has(col); }
+
+  hideRows(row, count = 1) {
+    this.rowCalls.push(['hide', row, count]);
+    for (let r = row; r < row + count; r++) this.hiddenRows.add(r);
+  }
+
+  showRows(row, count = 1) {
+    this.rowCalls.push(['show', row, count]);
+    for (let r = row; r < row + count; r++) this.hiddenRows.delete(r);
+  }
+
+  isRowHiddenByUser(row) { return this.hiddenRows.has(row); }
 
   getDataRange() {
     return new Range(this, 1, 1, Math.max(1, this.getLastRow()), Math.max(1, this.getLastColumn()));
